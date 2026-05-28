@@ -1,20 +1,33 @@
 # IU International University Machine Learning Case Study
 # Goal:
-# Load the dataset and perform basic exploratory data analysis
+# Perform clustering and evaluate cluster quality
 
-import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from config import RANDOM_STATE
 
-# 1) LOAD DATASET
-def load_data():
-    dataset_path = input("Dataset path: ").strip().strip('"')
-    df = pd.read_csv(dataset_path)
-    return df
 
-# 2) BASIC EXPLORATORY DATA ANALYSIS
-def basic_eda(df):
-    df.info()
-    return {
-        "shape": df.shape,
-        "head": df.head(3),
-        "missing_ratio": df.isna().mean().sort_values(ascending=False),
-    }
+# 1) EVALUATE CLUSTER NUMBERS
+def evaluate_k(X, k_range):
+    scores = {}
+    for k in k_range:
+        model = KMeans(
+            n_clusters=k,
+            random_state=RANDOM_STATE
+        )
+        labels = model.fit_predict(X)
+        scores[k] = silhouette_score(X, labels)
+        return scores
+
+
+# 2) CREATE FINAL CLUSTERS
+def cluster_data(X, k):
+    model = KMeans(
+        n_clusters=k,
+        random_state=RANDOM_STATE
+    )
+    labels = model.fit_predict(X)
+    return labels, model
+
+
+
